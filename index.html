@@ -114,6 +114,7 @@ s.rp{position:absolute;border-radius:50%;pointer-events:none;text-decoration:non
 #app .tl{flex-wrap:wrap;margin-bottom:10px}#app .tl>div,#sx .tl>div{flex:1 1 150px;min-width:0}.tl small{display:block;line-height:1.5}.tl p{overflow-wrap:anywhere}.tl .btn.sm{padding:6px 12px;margin-top:4px}
 #ck{width:100%;padding:12px;margin-top:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:15px}
 #prf,#tmn,#soc,#rq,#dao,#akn{margin:18px 2px}#prf .set{margin-bottom:12px}.ach{margin:10px 2px}.ach span{flex:1}
+.sr>span.tg{flex:none}
 </style>
 </head>
 <body>
@@ -472,7 +473,7 @@ if(uid())me().catch(()=>{});render();
 <script>
 const F='frame,name,xp,path,admin,dao,banner,banner_url,user_id',bg=p=>'linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.65)),'+(okUrl(p.banner_url)?`url(${p.banner_url}) center/cover`:BN[p.banner]||BN[0]);
 const kartu=(p,btn='')=>`<div class="tl ${fx(p)}" style="background:${bg(p)};color:#fff;margin:10px 2px" data-o="${p.user_id}"><div><b>${E(p.name)}</b><small style="color:#eee">${ttl(p)}${p.admin?'':` · Tingkat ${lv(p.xp,p.dao)+1} · ${p.xp} XP`}</small></div>${btn}</div>`;
-async function teman(){const box=$('#tmn'),u=uid();try{const L=await sb(`/rest/v1/friends?select=*,a:profiles!user_id(${F}),b:profiles!friend_id(${F})`);if(!box.isConnected)return;const masuk=L.filter(x=>!x.accepted&&x.friend_id===u),ok=L.filter(x=>x.accepted);
+async function teman(){const box=$('#tmn'),u=uid();try{const L=await sb(`/rest/v1/friends?select=*,a:profiles!friends_user_id_fkey(${F}),b:profiles!friends_friend_id_fkey(${F})`);if(!box.isConnected)return;const masuk=L.filter(x=>!x.accepted&&x.friend_id===u),ok=L.filter(x=>x.accepted);
 box.innerHTML=`<div class="sh" style="margin-top:22px"><h2>Teman (${ok.length})</h2></div><input id="cari" class="fi" maxlength="24" placeholder="Cari nama profil"><div class="acts"><button class="btn sm" data-f2="cari">Cari</button></div><div id="hasil"></div>${masuk.length?'<div class="lb">Permintaan pertemanan</div>'+masuk.map(x=>kartu(x.a,`<button class="btn sm p" data-f2="terima" data-v="${x.user_id}">Terima</button><button class="btn sm" data-f2="hapus" data-v="${x.user_id}">Tolak</button>`)).join(''):''}${ok.map(x=>kartu(x.user_id===u?x.b:x.a)).join('')||'<p class="note">Belum ada teman.</p>'}`}catch(e){box.innerHTML=empty('Fitur teman belum aktif: '+E(e.message))}}
 async function lihat(id){const u=uid(),[p]=await sb(`/rest/v1/profiles?select=${F}&user_id=eq.${id}`),[f]=await sb(`/rest/v1/friends?or=(and(user_id.eq.${u},friend_id.eq.${id}),and(user_id.eq.${id},friend_id.eq.${u}))`);if(!p)return;const b=(a,t)=>`<button class="btn p" data-f2="${a}" data-v="${id}">${t}</button>`;
 modal(`<div class="${fx(p)}" style="background:${bg(p)};color:#fff;border-radius:18px;padding:48px 16px 16px"><h3>${E(p.name)}</h3>${ttl(p)} · ${p.xp} XP</div><div class="acts">${id===u?'':!f?b('tambah','Tambah teman'):f.accepted?b('hapus','Hapus teman'):f.user_id===u?b('hapus','Batalkan permintaan'):b('terima','Terima')}</div>`)}
